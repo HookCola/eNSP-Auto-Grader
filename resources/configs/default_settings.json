@@ -1,0 +1,20 @@
+{
+  "app_name": "eNSP Auto Grader",
+  "version": "1.0.0",
+  "ollama": {
+    "url": "http://localhost:11434",
+    "model": "qwen2.5-coder:1.5b",
+    "timeout": 30
+  },
+  "ssh": {
+    "default_username": "huawei",
+    "default_password": "Huawei@123",
+    "timeout": 10,
+    "max_workers": 10
+  },
+  "ui": {
+    "window_width": 1200,
+    "window_height": 700,
+    "language": "zh-CN"
+  }
+}
