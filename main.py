@@ -1,5 +1,5 @@
 """
-eNSP 拓扑自动评分工具 v3.2 (文件夹完整配置版)
+eNSP Auto Grader
 - 标准答案：选择文件夹（包含 .topo + 设备配置）
 - 自动从 vrpcfg.zip 提取完整配置
 - AI 同时读取拓扑 + 配置，评分更准确
@@ -1090,8 +1090,8 @@ class MainWindow(QMainWindow):
         self.ai_starter.ready.connect(self.on_ai_ready)
         self.ai_starter.start()
 
-        self.update_status_badge("⚙️ 初始化中...", "loading")
-        self.setWindowTitle("eNSP 拓扑自动评分工具 v3.2 (文件夹完整配置版)")
+        self.update_status_badge("初始化中...", "loading")
+        self.setWindowTitle("eNSP Auto Grader")
 
         self.standard_folder_data = None
         self.student_folders_data = []
@@ -1295,11 +1295,11 @@ class MainWindow(QMainWindow):
 
     def on_ai_status(self, message: str):
         msg = message.strip()
-        if "❌" in msg or "失败" in msg or "超时" in msg:
+        if "失败" in msg or "超时" in msg:
             state = "error"
-        elif "✅" in msg or "就绪" in msg or "运行" in msg:
+        elif "就绪" in msg or "运行" in msg:
             state = "ok"
-        elif "⏳" in msg or "启动" in msg or "初始化" in msg:
+        elif "启动" in msg or "初始化" in msg:
             state = "loading"
         else:
             state = "info"
@@ -1307,10 +1307,10 @@ class MainWindow(QMainWindow):
 
     def on_ai_ready(self, success: bool):
         if success:
-            self.update_status_badge("✅ AI 服务就绪", "ok")
+            self.update_status_badge("AI 服务就绪", "ok")
             self.logger.success("AI 服务就绪")
         else:
-            self.update_status_badge("⚠️ AI 服务未就绪", "error")
+            self.update_status_badge("AI 服务未就绪", "error")
             self.logger.error("AI 服务未就绪")
 
     def _wrap_in_card(self, content_widget: QWidget, title: str) -> QWidget:
@@ -1397,7 +1397,7 @@ class MainWindow(QMainWindow):
         standard_layout.setSpacing(10)
 
         standard_layout.addWidget(QLabel("标准答案文件夹"))
-        self.load_standard_btn = QPushButton("📂 选择标准答案文件夹")
+        self.load_standard_btn = QPushButton("选择标准答案文件夹")
         self.load_standard_btn.clicked.connect(self.load_standard_answer)
         standard_layout.addWidget(self.load_standard_btn)
 
@@ -1431,7 +1431,7 @@ class MainWindow(QMainWindow):
         score_row.addWidget(self.total_score_input)
         standard_layout.addLayout(score_row)
 
-        self.generate_rubric_btn = QPushButton("✨ AI 生成评分依据")
+        self.generate_rubric_btn = QPushButton("AI 生成评分依据")
         self.generate_rubric_btn.clicked.connect(self.generate_rubric)
         standard_layout.addWidget(self.generate_rubric_btn)
 
@@ -1454,15 +1454,15 @@ class MainWindow(QMainWindow):
 
         load_btn_layout = QHBoxLayout()
         load_btn_layout.addWidget(QLabel("学生答案文件夹"))
-        self.load_student_btn = QPushButton("📂 添加学生")
+        self.load_student_btn = QPushButton("添加学生")
         self.load_student_btn.clicked.connect(self.load_student_folders)
         load_btn_layout.addWidget(self.load_student_btn)
 
-        self.load_student_multi_btn = QPushButton("📂 批量添加（父目录）")
+        self.load_student_multi_btn = QPushButton("批量添加（父目录）")
         self.load_student_multi_btn.clicked.connect(self.load_student_folders_multi)
         load_btn_layout.addWidget(self.load_student_multi_btn)
 
-        self.clear_student_btn = QPushButton("🗑️ 清空")
+        self.clear_student_btn = QPushButton("清空")
         self.clear_student_btn.clicked.connect(self.clear_students)
         load_btn_layout.addWidget(self.clear_student_btn)
         student_layout.addLayout(load_btn_layout)
@@ -1483,7 +1483,7 @@ class MainWindow(QMainWindow):
         self.progress_bar.setVisible(False)
         control_layout.addWidget(self.progress_bar)
 
-        self.start_grading_btn = QPushButton("🚀 开始评分")
+        self.start_grading_btn = QPushButton("开始评分")
         self.start_grading_btn.setProperty("role", "primary")
         self.start_grading_btn.clicked.connect(self.start_grading)
         control_layout.addWidget(self.start_grading_btn)
@@ -1501,9 +1501,9 @@ class MainWindow(QMainWindow):
         result_layout.addWidget(self.result_list)
 
         action_layout = QHBoxLayout()
-        self.export_selected_btn = QPushButton("📤 导出选中")
+        self.export_selected_btn = QPushButton("导出选中")
         self.export_selected_btn.clicked.connect(self.export_selected)
-        self.export_all_btn = QPushButton("📤 导出全部")
+        self.export_all_btn = QPushButton("导出全部")
         self.export_all_btn.clicked.connect(self.export_all)
         self.export_selected_btn.setEnabled(False)
         self.export_all_btn.setEnabled(False)
@@ -1710,7 +1710,7 @@ class MainWindow(QMainWindow):
 
     def update_student_count(self):
         count = len(self.student_folders_data)
-        self.load_student_btn.setText(f"📂 添加学生 ({count} 个)")
+        self.load_student_btn.setText(f"添加学生 ({count} 个)")
 
     def generate_rubric(self):
         if not self.is_auto_rubric_mode():
@@ -2019,7 +2019,6 @@ class MainWindow(QMainWindow):
     def show_usage(self):
         QMessageBox.information(
             self, "使用说明",
-            "v3.2 文件夹完整配置版\n\n"
             "1. 先选择标准答案文件夹（包含 .topo + 设备配置）\n"
             "2. 选择评分依据模式：自动生成 或 手动输入\n"
             "3. 自动模式：输入总分，点击 AI 生成评分依据（生成后可手动修改）\n"
@@ -2033,8 +2032,7 @@ class MainWindow(QMainWindow):
     def show_about(self):
         QMessageBox.about(
             self, "关于",
-            "eNSP 拓扑自动评分工具\n\n"
-            "版本: 3.2 (文件夹完整配置版)\n"
+            "eNSP Auto Grader\n\n"
             "作者: HookCola\n\n"
             "功能:\n"
             "- 文件夹方式加载标准答案+.topo\n"
